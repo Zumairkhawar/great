@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>English → Urdu Translator</title>
+  <style>
+    :root{
+      --bg1:#6d28d9; /* purple */
+      --bg2:#a78bfa; /* light purple */
+      --card:#ffffff;
+      --text:#0f172a; /* slate-900 */
+      --muted:#475569; /* slate-600 */
+      --ring:#8b5cf6;
+      --good:#10b981;
+      --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans", Ubuntu, Cantarell, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 85% -10%, var(--bg2), transparent),
+                  radial-gradient(900px 600px at -10% 110%, var(--bg1), transparent),
+                  #f8fafc; /* fallback */
+      min-height:100dvh;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .app{
+      width:min(960px, 100%);
+      background:var(--card);
+      border-radius:24px;
+      box-shadow:0 10px 30px rgba(0,0,0,.08);
+      overflow:hidden;
+      border:1px solid rgba(139,92,246,.15);
+    }
+    header{
+      padding:20px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+      background:linear-gradient(135deg, rgba(109,40,217,.12), rgba(167,139,250,.08));
+      border-bottom:1px solid rgba(139,92,246,.15);
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px}
+    .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--bg1),var(--bg2));display:grid;place-items:center;color:white;font-weight:900}
+    .title{font-size: clamp(16px, 2vw, 20px)}
+
+    main{display:grid; gap:18px; padding:20px;}
+    .row{display:grid; gap:12px}
+
+    label{font-size:14px;color:var(--muted)}
+    .inputwrap{position:relative}
+    textarea, input[type="text"]{
+      width:100%;
+      padding:14px 46px 14px 14px;
+      font-size:16px; line-height:1.5; resize:vertical; min-height:64px; border-radius:16px;
+      border:1.5px solid rgba(148,163,184,.45);
+      outline:none; transition:.2s border, .2s box-shadow, .2s transform;
+      background: #ffffff;
+    }
+    textarea:focus, input[type="text"]:focus{
+      border-color:var(--ring);
+      box-shadow:0 0 0 4px rgba(139,92,246,.15);
+    }
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+    button{
+      border:none; border-radius:14px; padding:12px 16px; font-weight:600; cursor:pointer; transition:.2s transform, .2s box-shadow, .2s background;
+      background:linear-gradient(135deg, var(--bg1), var(--bg2)); color:white;
+      box-shadow:0 8px 20px rgba(109,40,217,.25);
+    }
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(0)}
+    button.secondary{background:#f1f5f9;color:#0f172a;box-shadow:none;border:1px solid #e2e8f0}
+    button.ghost{background:transparent;color:var(--muted);box-shadow:none}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; border:1px dashed rgba(148,163,184,.6);
+      padding:8px 12px; border-radius:999px; font-size:12px; color:#334155; background:#f8fafc
+    }
+    .samples{display:flex; flex-wrap:wrap; gap:8px}
+    .sample{padding:6px 10px; border-radius:999px; border:1px solid rgba(148,163,184,.5); background:white; cursor:pointer; font-size:13px}
+    .sample:hover{border-color:var(--ring)}
+
+    .panel{
+      padding:16px; border-radius:16px; border:1px solid rgba(148,163,184,.4); background:#fff
+    }
+    .muted{color:var(--muted); font-size:14px}
+    .outbox{min-height:90px; font-size:18px; line-height:1.7;}
+    .rtl{direction:rtl;}
+    .status{font-size:13px}
+
+    footer{padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px solid rgba(139,92,246,.15); background:#fff}
+    .credit{font-size:12px; color:var(--muted)}
+
+    @media (min-width: 780px){
+      main{grid-template-columns:1fr 1fr;}
+      .row.span2{grid-column:1 / -1}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="English to Urdu Translator">
+    <header>
+      <div class="brand">
+        <div class="logo">Ur</div>
+        <div class="title">English → Urdu Meaning (ترجمہ)</div>
+      </div>
+      <span class="pill" id="netStatus">Online</span>
+    </header>
+
+    <main>
+      <section class="row">
+        <label for="eng">Write English text / word</label>
+        <div class="inputwrap">
+          <textarea id="eng" placeholder="Type an English word or sentence… e.g., 'serendipity' or 'How are you?'" autofocus></textarea>
+        </div>
+        <div class="controls">
+          <button id="translateBtn" aria-label="Translate to Urdu">Translate ⤴</button>
+          <button class="secondary" id="clearBtn">Clear</button>
+          <button class="secondary" id="copyBtn" title="Copy Urdu text">Copy Urdu</button>
+          <span class="muted status" id="statusText"></span>
+        </div>
+        <div class="samples" aria-label="Examples">
+          <span class="sample">hello</span>
+          <span class="sample">gratitude</span>
+          <span class="sample">opportunity</span>
+          <span class="sample">What is your name?</span>
+          <span class="sample">Where is the nearest hospital?</span>
+        </div>
+      </section>
+
+      <section class="row">
+        <label for="urd">Urdu Meaning (نتیجہ)</label>
+        <div class="panel outbox rtl" id="urd" aria-live="polite"></div>
+        <div class="muted">Tip: You can press <kbd>Enter</kbd> to translate (Shift+Enter for a new line).</div>
+      </section>
+
+      <section class="row span2">
+        <details>
+          <summary><strong>How it works</strong></summary>
+          <p class="muted">This page uses the free MyMemory translation API for English → Urdu. If the API is slow or offline, it falls back to a small built‑in dictionary for popular words. No API key required.</p>
+          <p class="muted">Made with plain HTML, CSS, and JavaScript.</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <span class="credit">© 2025 — Simple EN→UR Translator • Built for education</span>
+      <button class="ghost" id="shareBtn" title="Copy page link">Share</button>
+    </footer>
+  </div>
+
+  <script>
+    const eng = document.getElementById('eng');
+    const urd = document.getElementById('urd');
+    const translateBtn = document.getElementById('translateBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const statusText = document.getElementById('statusText');
+    const netStatus = document.getElementById('netStatus');
+    const shareBtn = document.getElementById('shareBtn');
+
+    // Basic online/offline indicator
+    function setNetBadge(){
+      const online = navigator.onLine;
+      netStatus.textContent = online ? 'Online' : 'Offline';
+      netStatus.style.background = online ? '#ecfeff' : '#fee2e2';
+      netStatus.style.border = `1px dashed ${online ? '#06b6d4' : '#ef4444'}`;
+      netStatus.style.color = online ? '#0369a1' : '#991b1b';
+    }
+    window.addEventListener('online', setNetBadge);
+    window.addEventListener('offline', setNetBadge);
+    setNetBadge();
+
+    // Small offline fallback dictionary
+    const fallbackDict = {
+      "hello":"ہیلو",
+      "thanks":"شکریہ",
+      "thank you":"شکریہ",
+      "gratitude":"شکرگذاری",
+      "opportunity":"موقع",
+      "beautiful":"خوبصورت",
+      "love":"محبت",
+      "peace":"امن",
+      "friend":"دوست",
+      "family":"خاندان",
+      "computer":"کمپیوٹر",
+      "book":"کتاب",
+      "water":"پانی",
+      "school":"مدرسہ / اسکول",
+      "teacher":"استاد",
+    };
+
+    async function translate(text){
+      if(!text || !text.trim()){
+        showStatus('Please type something to translate.', 'warn');
+        return '';
+      }
+
+      showStatus('Translating…');
+
+      // Try MyMemory free API (no key required)
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ur`;
+      try{
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' }});
+        if(!res.ok) throw new Error('Network response not ok');
+        const data = await res.json();
+        const out = (data?.responseData?.translatedText || '').trim();
+        if(out){
+          showStatus('Done');
+          return out;
+        }
+        throw new Error('Empty translation');
+      }catch(err){
+        console.warn('API error, using fallback:', err);
+        // Fallback: try dictionary word-by-word if single word
+        const lower = text.trim().toLowerCase();
+        if(fallbackDict[lower]){
+          showStatus('Offline fallback');
+          return fallbackDict[lower];
+        }
+        showStatus('Could not translate (API offline)', 'error');
+        return '';
+      }
+    }
+
+    function showStatus(msg, type){
+      statusText.textContent = msg;
+      statusText.style.color = type === 'error' ? '#b91c1c' : type === 'warn' ? '#b45309' : '#334155';
+    }
+
+    async function doTranslate(){
+      const text = eng.value;
+      const out = await translate(text);
+      urd.textContent = out;
+      urd.classList.toggle('rtl', !!out);
+    }
+
+    translateBtn.addEventListener('click', doTranslate);
+    clearBtn.addEventListener('click', ()=>{ eng.value=''; urd.textContent=''; eng.focus(); showStatus('Cleared'); });
+    copyBtn.addEventListener('click', async ()=>{
+      const txt = urd.textContent.trim();
+      if(!txt){ showStatus('Nothing to copy', 'warn'); return; }
+      try{ await navigator.clipboard.writeText(txt); showStatus('Copied Urdu text ✓'); }
+      catch{ showStatus('Copy failed', 'error'); }
+    });
+
+    // Enter to translate (Shift+Enter makes new line)
+    eng.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); doTranslate(); }
+    });
+
+    // Samples
+    document.querySelectorAll('.sample').forEach(el=>{
+      el.addEventListener('click', ()=>{ eng.value = el.textContent; doTranslate(); });
+    });
+
+    // Share (copy URL)
+    shareBtn.addEventListener('click', async ()=>{
+      const url = location.href;
+      try{ await navigator.clipboard.writeText(url); showStatus('Link copied ✓'); } catch{ showStatus('Copy failed', 'error'); }
+    });
+  </script>
+</body>
+</html>
